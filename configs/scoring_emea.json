@@ -1,0 +1,46 @@
+{
+  "version_name": "emea_v1",
+  "dimensions": [
+    {
+      "name": "quality",
+      "metric_cols": ["return_rate", "negative_rating_pct"],
+      "weights": {"return_rate": 0.6, "negative_rating_pct": 0.4},
+      "performance_weight": 0.4
+    },
+    {
+      "name": "fulfillment",
+      "metric_cols": ["late_shipment_rate", "cancellation_rate"],
+      "weights": {"late_shipment_rate": 0.7, "cancellation_rate": 0.3},
+      "performance_weight": 0.5
+    },
+    {
+      "name": "service",
+      "metric_cols": ["customer_issue_rate", "response_time_score"],
+      "weights": {"customer_issue_rate": 0.6, "response_time_score": 0.4},
+      "performance_weight": 0.1
+    }
+  ],
+  "thresholds": {
+    "return_rate": [0.02, 0.12],
+    "negative_rating_pct": [0.01, 0.06],
+    "late_shipment_rate": [0.03, 0.20],
+    "cancellation_rate": [0.01, 0.08],
+    "customer_issue_rate": [0.02, 0.10],
+    "response_time_score": [4.5, 1.5]
+  },
+  "adjustments": [
+    {
+      "type": "category_map",
+      "target_score": "return_rate",
+      "level": "metric",
+      "column": "category",
+      "mapping": {"Fashion": 0.3, "Electronics": 0.1}
+    }
+  ],
+  "classify_rules": [
+    {"label": "true_low", "priority": 1, "conditions": [{"column": "emea_v1_seller_performance_score", "op": "<", "value": 2.8}]},
+    {"label": "watchlist", "priority": 2, "conditions": [{"column": "emea_v1_seller_performance_score", "op": "<", "value": 3.2}]},
+    {"label": "pseudo_low", "priority": 3, "conditions": [{"column": "emea_v1_seller_performance_score", "op": "<", "value": 3.5}, {"column": "monthly_orders", "op": "<", "value": 50}]}
+  ],
+  "low_score_threshold": 3.2
+}
